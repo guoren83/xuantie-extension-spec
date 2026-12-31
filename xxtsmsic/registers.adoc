@@ -1,0 +1,91 @@
+[#xxtsmsic-registers]
+=== Register encodings
+
+All registers in this section are 64 bits wide. The fields listed in
+the tables are read/write and reset to zero. Field positions are
+inclusive. The names `ssie` and `ssip` below refer to SMSIC indirect
+registers. The directly addressed RISC-V `sie` and `sip` CSRs keep
+their usual meanings.
+
+==== Direct CSRs
+
+[cols="2,2,1,2,4",stripes=even,options="header"]
+|===
+|CSR address |Register |Level |Field |Function
+|`0x9C4` |`stopsi` |S |`topsi[0]` |Claim the S-file request.
+|`0x6C4` |`vstopsi` |VS |`topsi[0]` |Claim the selected VS-file request.
+|===
+
+A guest uses the `stopsi` encoding. When a VS-file is selected, this
+access operates on `vstopsi`. The SMSIC selection is independent of
+the IMSIC selection in `hstatus.VGEIN`.
+
+==== Indirect registers
+
+All selectors use indirect slot 1 and include the custom space bit at
+position 63. S-mode writes `siselect` (`0x150`) and accesses the data
+through `sireg` (`0x151`). HS-mode can access the selected guest's
+`ssie` and `ssip` through `vsiselect` (`0x250`) and `vsireg` (`0x251`).
+The access column lists the permitted privilege modes. S includes HS
+when the hypervisor extension is present.
+
+[cols="10,6,4,9",stripes=even,options="header"]
+|===
+|Selector |Register |Access |Field
+|`0x8000000000002800` |`ssie` |M, S, VS |`ssie[0]`
+|`0x8000000000002801` |`ssip` |M, S, VS |`ssip[0]`
+|`0x8000000000002802` |`capability` |M, S |`log2_intfiles[0]`
+|`0x8000000000002803` |`hvgsin` |M, S |`vgsin[8:0]`
+|===
+
+`ssie` enables the file's interrupt request. `ssip` holds the pending
+bit. Software can set or clear that bit through the indirect window.
+`hvgsin.vgsin` selects a guest file as described in <<xxtsmsic-guest>>.
+
+[NOTE]
+====
+The version 1.0 field `capability.log2_intfiles` is one bit wide.
+It cannot by itself encode the exponent 9 for 512 files. Determine
+the usable file range from the platform description
+(<<xxtsmsic-addressing>>).
+====
+
+[#xxtsmsic-bitmaps]
+==== Accessing the notification enable and pending bitmaps
+
+The `hgsie` and `hgsip` bitmaps each consist of eight 64-bit words.
+The fields `hgsie[63:0]` and `hgsip[63:0]` are accessible in M-mode
+and S-mode through indirect slot 1. File _n_ uses word _w_ = floor(_n_ / 64)
+and bit _n_ modulo 64. The selectors for word _w_ are
+`0x8000000000002000` + 2 × _w_ and `0x8000000000002400` + 2 × _w_,
+respectively. Select each word separately and read or write `sireg`.
+
+[cols="4,4,9,4,9",stripes=even,options="header"]
+|===
+|Files |Enable |Selector |Pending |Selector
+|0–63 |`hgsie0` |`0x8000000000002000` |`hgsip0` |`0x8000000000002400`
+|64–127 |`hgsie1` |`0x8000000000002002` |`hgsip1` |`0x8000000000002402`
+|128–191 |`hgsie2` |`0x8000000000002004` |`hgsip2` |`0x8000000000002404`
+|192–255 |`hgsie3` |`0x8000000000002006` |`hgsip3` |`0x8000000000002406`
+|256–319 |`hgsie4` |`0x8000000000002008` |`hgsip4` |`0x8000000000002408`
+|320–383 |`hgsie5` |`0x800000000000200a` |`hgsip5` |`0x800000000000240a`
+|384–447 |`hgsie6` |`0x800000000000200c` |`hgsip6` |`0x800000000000240c`
+|448–511 |`hgsie7` |`0x800000000000200e` |`hgsip7` |`0x800000000000240e`
+|===
+
+For example, to arm the host notification for VS-file 65, HS software
+sets bit 1 in `hgsie1`. To sample the corresponding pending report it
+selects `hgsip1` and reads bit 1 through the same data CSR.
+Both examples in this chapter assume exclusive use of the indirect
+window while the sequence executes.
+
+[source,asm]
+----
+li    t0, 0x8000000000002002  # hgsie1
+csrw  0x150, t0               # siselect
+csrsi 0x151, 2                # set bit 1 of sireg
+li    t0, 0x8000000000002402  # hgsip1
+csrw  0x150, t0
+csrr  t1, 0x151
+andi  t1, t1, 2               # nonzero if file 65 reports pending
+----

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="308" viewBox="0 0 900 308">
+  <title>One send releases two messages for different files</title>
+  <desc>Hart 1 defers A for VS-file 3 and sends B for the S-file. Hart 2 selects VS-file 1, which receives neither store. File 3 can notify the hypervisor, and file 0 can signal SSI.</desc>
+  <g fill="white" stroke="#344354" stroke-width="1.6">
+    <rect x="3" y="4" width="211" height="298" rx="6"/>
+    <rect x="336" y="4" width="560" height="298" rx="6"/>
+    <rect x="353" y="57" width="211" height="61" rx="4" fill="#e8f5f3" stroke="#126e65"/>
+    <rect x="353" y="137" width="211" height="61" rx="4" fill="#f1f3f5"/>
+    <rect x="353" y="217" width="211" height="61" rx="4" fill="#e8f5f3" stroke="#126e65"/>
+  </g>
+  <g font-family="sans-serif" font-size="19" fill="#172636">
+    <g font-weight="bold" font-size="21">
+      <text x="20" y="36">Hart 1</text>
+      <text x="353" y="36">Hart 2</text>
+      <text x="20" y="92">1. pend (A)</text>
+      <text x="20" y="217">2. send (B)</text>
+    </g>
+    <text x="877" y="36" text-anchor="end">hvgsin.vgsin = 1</text>
+    <text x="20" y="122">Hold address A</text>
+    <text x="20" y="247">Issue B and A</text>
+    <g text-anchor="middle" fill="#126e65">
+      <text x="280" y="76">B, data 1</text>
+      <text x="289" y="235">A, data 1</text>
+    </g>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="458" y="95">S-file 0</text>
+      <text x="458" y="175">VS-file 1</text>
+      <text x="458" y="255">VS-file 3</text>
+    </g>
+    <text x="605" y="82">SSI to supervisor</text>
+    <text x="605" y="106">if ssie = 1</text>
+    <text x="605" y="162">Selected for VSSI</text>
+    <text x="605" y="186">No new request</text>
+    <text x="605" y="242">SGEI to hypervisor if</text>
+    <text x="605" y="266">ssie = 1 and hgsie[3] = 1</text>
+  </g>
+  <path d="M107 134V190 M101 180l6 10 6 -10" fill="none" stroke="#344354" stroke-width="2"/>
+  <path d="M214 212H233V88H351 M341 82l10 6 -10 6 M233 212V248H351 M341 242l10 6 -10 6 M564 88H596 M586 82l10 6 -10 6 M564 248H596 M586 242l10 6 -10 6" fill="none" stroke="#126e65" stroke-width="2.5"/>
+  <circle cx="233" cy="212" r="4" fill="#126e65"/>
+</svg>

@@ -50,6 +50,7 @@ include::xtheadint.adoc[]
 include::xtheadvdot.adoc[]
 include::xxtvcoder.adoc[]
 include::xxtvarith.adoc[]
+include::xxtsmsic.adoc[]
 include::xxtaioe.adoc[]
 include::xtheadvector.adoc[]
 

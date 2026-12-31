@@ -1,0 +1,72 @@
+[#xxtsmsic-send]
+=== Sending and claiming an IPI
+
+Each interrupt file occupies a naturally aligned 4 KiB page. A sender
+with write access issues a naturally aligned 32-bit store to the
+little-endian port at offset `0x00`. The corresponding offset for a
+big-endian port, if implemented, is `0x04`. The address identifies the
+destination file. An outbound unit in the sending hart or bus router
+interprets the data before the write reaches the destination.
+
+[cols="1,1,5",stripes=even,options="header"]
+|===
+|Value |Operation |Action at the outbound unit
+|0 |`ignore` |Discard this write.
+|1 |`send` |Issue this MSI and all deferred MSIs, then clear the deferred entries.
+|2 |`pend` |Save this message and its destination address until the next `send`.
+|===
+
+Other values have the outbound effect of `send`. Software should use 1.
+Each issued MSI carries the value 1 and the address of the original
+write. A `pend` operation by itself leaves the receiving file unchanged.
+
+At the receiving port, any nonzero write sets `ssip`, even for a
+disabled file or an inactive guest. A zero write has no effect and
+reads return zero. Arrivals coalesce while `ssip` is set. Record
+distinct IPI reasons separately and order those stores before the MSI
+write.
+
+Supervisor software sets the S-file's indirect `ssie` bit to enable
+delivery. Clearing `ssie` suppresses delivery and preserves `ssip`.
+The hart's interrupt delegation and enable controls determine whether
+a request causes a trap.
+
+To claim the local S-file request, atomically exchange zero with
+`stopsi`. The returned `topsi` field is 1 for a claimed request and 0
+when there is no request to claim. A successful claim clears pending.
+The following RV64 sequence enables the S-file and performs one claim.
+
+[source,asm]
+----
+li    t0, 0x8000000000002800  # ssie
+csrw  0x150, t0               # siselect
+csrwi 0x151, 1                # sireg
+csrrw t1, 0x9c4, x0           # stopsi
+----
+
+[#xxtsmsic-addressing]
+=== Addressing supervisor and guest files
+
+The low 12 address bits select a byte in a file's page. Immediately
+above them are the guest index and the hart index within a group.
+An optional group index occupies a platform-defined field above the
+hart index. The platform supplies the group regions, field widths and
+mapping from hart indices to harts.
+
+For a hart whose S-file page starts at _B_, the page for file _n_
+starts at _B_ + _n_ × 4096. Index 0 selects the S-file. Indices 1
+through 511 select VS-files where implemented. With _g_ guest-index
+bits, the stride between consecutive hart indices is 2^g^ pages.
+With _g_ = 0, each hart has only an S-file.
+
+[cols="2,2,3",stripes=even,options="header"]
+|===
+|File |Page offset from _B_ |Bitmap position
+|S-file 0   |`0x000000` |Word 0, bit 0
+|VS-file 3  |`0x003000` |Word 0, bit 3
+|VS-file 64 |`0x040000` |Word 1, bit 0
+|VS-file 511 |`0x1ff000` |Word 7, bit 63
+|===
+
+Nine guest-index bits give a 2 MiB stride. Only implemented pages
+are usable.

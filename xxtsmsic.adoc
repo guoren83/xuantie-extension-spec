@@ -1,0 +1,33 @@
+[#xxtsmsic]
+== MSI delivery of supervisor software interrupts (XXTSmsic)
+
+The `XXTSmsic` extension adds a single-identity MSI controller (SMSIC) to
+each participating RV64 hart. A store to a memory-mapped page sends an
+interprocessor interrupt (IPI). An SMSIC S-file requests a supervisor
+software interrupt (SSI, cause 1). An IPI sent through a supervisor
+IMSIC file requests a supervisor external interrupt (cause 9).
+
+This chapter describes version 1.0 of the XuanTie implementation,
+identified as `Xtheadsmsic` in the register definitions. It requires
+`Smaia` and `Ssaia` version 1.0 or later. The guest facilities described
+here apply to harts that implement the hypervisor extension.
+
+`XXTSmsic` follows the programming model of the proposed `Ssaiasmsic`
+extension. It uses XuanTie CSR addresses, custom indirect selectors and
+a nine-bit file index. Software must use the encodings in
+<<xxtsmsic-registers>>.
+
+Each hart has a supervisor interrupt file (S-file) and up to 511 guest
+interrupt files (VS-files). Each file holds one enable bit and one pending
+bit. The destination address selects the file that receives an MSI.
+The receiving hart selects the VS-file visible to its current guest.
+
+[#xxtsmsic-overview]
+.Hart 1 sends an IPI to Hart 2's VS-file 3. Hart 2 has selected file 3 for its guest.
+image::xxtsmsic-overview.svg[MSI delivery to the selected guest file,align=center,pdfwidth=100%]
+
+include::xxtsmsic/delivery.adoc[]
+
+include::xxtsmsic/guest.adoc[]
+
+include::xxtsmsic/registers.adoc[]

@@ -47,6 +47,7 @@ The collection consists of the following ISA extensions:
 * `XTheadVector` provides XuanTie vector instructions.
 * `XXTVcoder` provides vector coder turbo instructions.
 * `XXTVarith` provides vector arithmetic turbo instructions.
+* `XXTSmsic` delivers supervisor software interrupts to harts and guests using MSIs.
 * `XXTAioe` submits a 64-byte descriptor to a device queue atomically.
 
 === Dependencies to standard extensions

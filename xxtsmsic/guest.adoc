@@ -1,0 +1,63 @@
+[#xxtsmsic-guest]
+=== Guest file selection and notification
+
+HS-mode selects a VS-file by writing its index to `hvgsin.vgsin`.
+This selection is independent of the IMSIC. It leaves pending requests
+in their original files and does not redirect incoming MSIs.
+
+Supervisor accesses to `ssie`, `ssip` and `stopsi` use the S-file when
+V = 0. A guest uses the same encodings for the selected VS-file.
+Only the hypervisor or machine firmware can change the selection.
+
+An index of zero or an unimplemented index selects no VS-file.
+In this case guest accesses to the file's indirect registers or to
+`stopsi` trap, allowing HS-mode to emulate the file. Index zero
+never exposes the host S-file to a guest.
+
+==== Interrupt delivery
+
+For an implemented VS-file _i_, the report `hgsip[i]` is the logical
+AND of that file's `ssip` and `ssie` bits. Reading the file's indirect
+`ssip` returns its pending bit even when `ssie` is zero. Bit 0 of both
+guest bitmaps is zero. Positions for unimplemented files read as zero.
+
+The SMSIC contributes to three existing interrupt signals.
+
+[cols="2,4,4",stripes=even,options="header"]
+|===
+|Signal |SMSIC contribution |Destination
+|SSI |S-file `ssip` AND `ssie`
+|With `mideleg[1]` set, S-mode observes `sip.SSIP`.
+|VSSI |`hgsip[n]` for the selected VS-file _n_, or zero if none is selected
+|With `hideleg[2]` set, VS-mode observes `vsip.SSIP` (cause 1).
+|SGEI |Any guest file _i_ with both `hgsip[i]` and `hgsie[i]` set
+|`hip.SGEIP` in HS-mode (cause 12).
+|===
+
+The file contributes to SSI or VSSI in parallel with the corresponding
+writable pending bit. Clearing that writable bit alone leaves a request
+from the file asserted. Claim the request in the file to clear it.
+
+`hgsie` controls notification to HS-mode independently of guest delivery.
+For example, a hypervisor can clear `hgsie[3]` while running the guest
+in <<xxtsmsic-overview>>. The guest can still receive its IPI directly.
+When the vCPU blocks, the hypervisor can set `hgsie[3]` to request a
+wakeup. A runnable vCPU can retain its file with that bit clear.
+
+SMSIC and IMSIC share the SGEI interrupt. The handler checks both
+`hgsip & hgsie` and `hgeip & hgeie`. For a guest wakeup it can mask the
+corresponding notification before waking the vCPU, leaving the guest's
+pending bit intact.
+
+==== Example with two destinations
+
+In <<xxtsmsic-two-harts>>, Hart 1 defers an IPI to VS-file 3 at address A
+and then sends an IPI to the S-file at address B. The outbound unit
+issues both writes with data 1. Hart 2 has selected VS-file 1.
+The S-file can request SSI immediately. VS-file 3 retains its request
+until claimed, and can notify HS-mode if its wakeup is enabled.
+Selecting VS-file 3 later makes its report visible to that guest.
+
+[#xxtsmsic-two-harts]
+.The receiving hart records both messages. File selection affects guest delivery, while the MSI address determines which file records the request.
+image::xxtsmsic-two-harts.svg[Deferred and immediate messages reach different files on Hart 2,align=center,pdfwidth=100%]

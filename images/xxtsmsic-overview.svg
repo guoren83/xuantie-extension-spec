@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="207" viewBox="0 0 900 207">
+  <title>Direct delivery to the guest running on Hart 2</title>
+  <desc>Hart 1 stores one to the page of VS-file 3 on Hart 2. The enabled pending report from file 3 is selected for VSSI by hvgsin.vgsin. The guest sees vsip.SSIP.</desc>
+  <g fill="#fff" stroke="#344354" stroke-width="1.6">
+    <rect x="3" y="42" width="173" height="128" rx="6"/>
+    <rect x="245" y="4" width="651" height="198" rx="6"/>
+    <rect x="263" y="70" width="195" height="93" rx="4" fill="#e8f5f3" stroke="#126e65"/>
+    <rect x="505" y="70" width="152" height="93" rx="4"/>
+    <rect x="704" y="70" width="172" height="93" rx="4"/>
+  </g>
+  <g font-family="sans-serif" font-size="20" fill="#172636" text-anchor="middle">
+    <g font-weight="bold">
+      <text x="89" y="78">Hart 1</text>
+      <text x="262" y="36" text-anchor="start">Hart 2</text>
+      <text x="360" y="105">VS-file 3</text>
+      <text x="581" y="105">Selected</text>
+      <text x="790" y="105">Guest</text>
+    </g>
+    <text x="89" y="110">Store 1 to</text>
+    <text x="89" y="136">file 3 page</text>
+    <text x="213" y="101" fill="#126e65" font-size="18">MSI</text>
+    <text x="360" y="138">ssip = 1, ssie = 1</text>
+    <text x="581" y="37">hvgsin.vgsin = 3</text>
+    <text x="581" y="138">hgsip[3] = 1</text>
+    <text x="790" y="138">vsip.SSIP = 1</text>
+    <text x="682" y="188" font-size="18">VSSI delegated to VS-mode</text>
+  </g>
+  <path d="M176 116H261 M251 110l10 6 -10 6 M458 116H503 M493 110l10 6 -10 6 M657 116H702 M692 110l10 6 -10 6 M581 44V68 M575 58l6 10 6 -10" fill="none" stroke="#126e65" stroke-width="2.6"/>
+</svg>
